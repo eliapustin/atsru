@@ -277,7 +277,7 @@ function productPage(p) {
         </div>
       </div>
     </section>
-    ${productDetailsSection(p)}
+    ${productDetailsSection(p)} ${softwareSection(p)}
     <section class="section section-soft">
       <div class="container">
         <div class="section-head">

@@ -79,6 +79,71 @@ function productDetailsSection(product) {
     </div>
   </section>`;
 }
+// Раздел о программном обеспечении: состав сведений задан требованиями реестра
+// российского ПО к странице правообладателя (см. softwareInfo в data.js).
+function softwareSection(product) {
+  // hasOwn: у продукта «constructor» обычное обращение вернёт Object.prototype.constructor
+  if (!Object.hasOwn(softwareInfo, product.id)) return '';
+  const info = softwareInfo[product.id];
+  const item = (entry) =>
+    entry.href
+      ? /* HTML */ `<li><a href="${entry.href}" download>${entry.title || entry.label}</a></li>`
+      : /* HTML */ `<li>${entry.title || entry.label}</li>`;
+  const list = (items) => items.map((x) => /* HTML */ `<li>${x}</li>`).join('');
+  const missingDocs = info.docs.some((doc) => !doc.href);
+  return /* HTML */ `<section class="section" id="software">
+    <div class="container detail-grid">
+      <div>
+        <div class="eyebrow">ПРОГРАММНОЕ ОБЕСПЕЧЕНИЕ</div>
+        <h2>Функциональные характеристики</h2>
+        <p>${info.purpose}</p>
+        <ul class="check-list">
+          ${list(info.functions)}
+        </ul>
+      </div>
+      <div class="info-panel">
+        <div class="eyebrow">СИСТЕМНЫЕ ТРЕБОВАНИЯ</div>
+        <h3>Операционные системы</h3>
+        <ul class="check-list">
+          ${list(info.os)}
+        </ul>
+        <h3>Оборудование</h3>
+        <ul class="check-list">
+          ${list(info.requirements)}
+        </ul>
+        <p>Правообладатель: ${info.rightHolder}.</p>
+      </div>
+    </div>
+    <div class="container">
+      <div class="mini-grid">
+        <div class="mini-card">
+          <span>01</span>
+          <h3>Установка</h3>
+          <p>${info.install}</p>
+          ${info.downloads.length
+            ? /* HTML */ `<ul class="check-list">
+                ${info.downloads.map(item).join('')}
+              </ul>`
+            : btn('Запросить дистрибутив', 'f4', 'btn-outline')}
+        </div>
+        <div class="mini-card">
+          <span>02</span>
+          <h3>Документация</h3>
+          <ul class="check-list">
+            ${info.docs.map(item).join('')}
+          </ul>
+          ${missingDocs ? btn('Получить документацию', 'f4', 'btn-outline') : ''}
+        </div>
+        <div class="mini-card">
+          <span>03</span>
+          <h3>Условия приобретения</h3>
+          <p>${info.pricing}</p>
+          ${btn(product.action, product.form)}
+        </div>
+      </div>
+    </div>
+  </section>`;
+}
 function courseOverview() {
   return /* HTML */ `<section class="section">
     <div class="container detail-grid">
