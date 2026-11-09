@@ -153,10 +153,13 @@ fflush($handle);
 flock($handle, LOCK_UN);
 fclose($handle);
 
-$privateConfigPath = dirname(__DIR__, 5) . DIRECTORY_SEPARATOR . 'atsru-lead-config.php';
-$privateConfig = is_file($privateConfigPath) ? require $privateConfigPath : [];
-if (!is_array($privateConfig)) {
-    $privateConfig = [];
+require_once __DIR__ . '/recaptcha.php';
+$privateConfig = ats_lead_config();
+$recaptchaStatus = ats_recaptcha_verify(ats_recaptcha_config($privateConfig), $_POST['g-recaptcha-response'] ?? null);
+if ($recaptchaStatus !== 200) {
+    reply($recaptchaStatus, $recaptchaStatus === 503
+        ? 'Проверка защиты временно недоступна. Попробуйте позже.'
+        : 'Пройдите проверку защиты ещё раз.');
 }
 $recipient = trim((string) (getenv('ATS_LEAD_TO') ?: ($privateConfig['to'] ?? 'liap1990@gmail.com')));
 $localHost = $host === 'localhost' || str_ends_with($host, '.local');

@@ -26,10 +26,12 @@
 </div><div class="container footer-bottom"><span>© <?php echo esc_html(wp_date('Y')); ?> ООО «АвиаТехноСофт»</span><span><a href="<?php echo esc_url(home_url('/privacy-policy/')); ?>">Политика обработки персональных данных</a> · <a href="<?php echo esc_url(home_url('/personal-data-consent/')); ?>">Согласие на обработку персональных данных</a></span></div></footer>
 <?php
 $modal = file_get_contents(get_template_directory() . '/content/form-modal.html');
+require_once get_template_directory() . '/api/recaptcha.php';
+$recaptcha = ats_recaptcha_config(ats_lead_config());
 if ($modal !== false) {
     echo str_replace(
-        array('action="api/lead.php"', '{{ATS_HOME}}'),
-        array('action="' . esc_url(get_template_directory_uri() . '/api/lead.php') . '"', esc_url(home_url('/'))),
+        array('action="api/lead.php"', '{{ATS_HOME}}', 'id="lead-form"'),
+        array('action="' . esc_url(get_template_directory_uri() . '/api/lead.php') . '"', esc_url(home_url('/')), 'id="lead-form" data-recaptcha-enabled="' . ($recaptcha['enabled'] ? '1' : '0') . '" data-recaptcha-site-key="' . esc_attr($recaptcha['site']) . '"'),
         $modal
     ); // Bundled form HTML.
 }

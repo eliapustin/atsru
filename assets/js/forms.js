@@ -21,6 +21,99 @@ const formFieldNames = {
   message: 'Комментарий',
 };
 
+// Публичный ключ приходит из WordPress, секрет остаётся на сервере.
+const recaptchaEnabled = form.dataset.recaptchaEnabled === '1';
+let recaptchaLoader;
+let recaptchaWidget = null;
+let recaptchaGeneration = 0;
+let recaptchaBox;
+let recaptchaMessage;
+
+function loadRecaptcha() {
+  if (window.grecaptcha?.render) return Promise.resolve(window.grecaptcha);
+  if (recaptchaLoader) return recaptchaLoader;
+  recaptchaLoader = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    const fail = () => {
+      clearTimeout(timer);
+      script.remove();
+      recaptchaLoader = null;
+      reject(new Error('reCAPTCHA unavailable'));
+    };
+    const timer = setTimeout(fail, 15000);
+    window.atsRecaptchaLoaded = () => {
+      clearTimeout(timer);
+      resolve(window.grecaptcha);
+    };
+    script.src =
+      'https://www.google.com/recaptcha/api.js?onload=atsRecaptchaLoaded&render=explicit&hl=ru';
+    script.async = true;
+    script.onerror = fail;
+    document.head.append(script);
+  });
+  return recaptchaLoader;
+}
+
+function resetRecaptcha() {
+  recaptchaGeneration += 1;
+  if (recaptchaWidget !== null && window.grecaptcha?.reset) {
+    window.grecaptcha.reset(recaptchaWidget);
+  }
+}
+
+function recaptchaResponse() {
+  return recaptchaWidget !== null && window.grecaptcha?.getResponse
+    ? window.grecaptcha.getResponse(recaptchaWidget)
+    : '';
+}
+
+async function startRecaptcha() {
+  if (!recaptchaEnabled || backdrop.hidden) return;
+  resetRecaptcha();
+  const generation = recaptchaGeneration;
+  if (!recaptchaBox) {
+    const section = document.createElement('div');
+    recaptchaBox = document.createElement('div');
+    recaptchaMessage = document.createElement('p');
+    recaptchaMessage.setAttribute('role', 'status');
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.className = 'text-button';
+    retry.textContent = 'Повторить проверку';
+    retry.addEventListener('click', () => {
+      if (!form.querySelector('.submit-btn').disabled) startRecaptcha();
+    });
+    section.append(recaptchaBox, recaptchaMessage, retry);
+    form.querySelector('.submit-btn').before(section);
+  }
+  recaptchaMessage.textContent = 'Пройдите проверку «Я не робот».';
+  try {
+    if (!form.dataset.recaptchaSiteKey) throw new Error('Missing site key');
+    const api = await loadRecaptcha();
+    if (generation !== recaptchaGeneration || backdrop.hidden) return;
+    // reCAPTCHA v2 не имеет remove(): один виджет переиспользуется через reset().
+    if (recaptchaWidget !== null) return;
+    recaptchaWidget = api.render(recaptchaBox, {
+      sitekey: form.dataset.recaptchaSiteKey,
+      size: 'compact',
+      callback: () => {
+        if (!backdrop.hidden && recaptchaResponse())
+          recaptchaMessage.textContent = 'Проверка пройдена.';
+      },
+      'expired-callback': () => {
+        recaptchaMessage.textContent = 'Срок проверки истёк. Пройдите её ещё раз.';
+      },
+      'error-callback': () => {
+        recaptchaMessage.textContent =
+          'Не удалось выполнить проверку. Проверьте соединение и повторите её.';
+      },
+    });
+  } catch {
+    if (generation === recaptchaGeneration)
+      recaptchaMessage.textContent = 'Проверка защиты недоступна. Попробуйте повторить её позже.';
+  }
+}
+
 function clearFormErrors() {
   form.querySelectorAll('.form-field-invalid').forEach((field) => {
     field.classList.remove('form-field-invalid');
@@ -122,8 +215,10 @@ function openForm(el) {
   submit.disabled = false;
   submit.textContent = 'Отправить заявку';
   form.querySelector('input[name=name]').focus();
+  startRecaptcha();
 }
 function closeForm() {
+  resetRecaptcha();
   backdrop.hidden = true;
   document.body.classList.remove('modal-open');
 }
@@ -139,20 +234,24 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && !backdrop.hidden) closeForm();
 });
 
-form.addEventListener('invalid', (e) => {
-  const field = e.target;
-  if (!(field instanceof HTMLElement)) return;
-  field.classList.add('form-field-invalid');
-  field.setAttribute('aria-invalid', 'true');
-  const status = document.querySelector('#form-status');
-  if (status.hidden) {
-    const label = formFieldNames[field.getAttribute('name')] || 'в форме';
-    const message = field.validity?.valueMissing
-      ? `Заполните поле «${label}».`
-      : `Проверьте значение поля «${label}».`;
-    showFormError(message, field.getAttribute('name'), false);
-  }
-}, true);
+form.addEventListener(
+  'invalid',
+  (e) => {
+    const field = e.target;
+    if (!(field instanceof HTMLElement)) return;
+    field.classList.add('form-field-invalid');
+    field.setAttribute('aria-invalid', 'true');
+    const status = document.querySelector('#form-status');
+    if (status.hidden) {
+      const label = formFieldNames[field.getAttribute('name')] || 'в форме';
+      const message = field.validity?.valueMissing
+        ? `Заполните поле «${label}».`
+        : `Проверьте значение поля «${label}».`;
+      showFormError(message, field.getAttribute('name'), false);
+    }
+  },
+  true,
+);
 
 function clearEditedField(e) {
   const field = e.target;
@@ -173,7 +272,12 @@ form.addEventListener('submit', async (e) => {
   e.preventDefault();
   if (!form.reportValidity()) return;
   clearFormErrors();
+  if (recaptchaEnabled && !recaptchaResponse()) {
+    showFormError('Пройдите проверку «Я не робот» или нажмите «Повторить проверку».');
+    return;
+  }
   const data = new FormData(form);
+  if (recaptchaEnabled) data.set('g-recaptcha-response', recaptchaResponse());
   data.set('type', formContext.type);
   data.set('cta', formContext.cta);
   data.set('page', location.href);
@@ -196,14 +300,18 @@ form.addEventListener('submit', async (e) => {
     const result = await response.json().catch(() => ({}));
     if (requestId !== formRequestId) return;
     if (!response.ok) {
+      startRecaptcha();
       showFormError(result.message || 'Не удалось отправить заявку.', result.field);
       return;
     }
+    resetRecaptcha();
+    if (recaptchaMessage) recaptchaMessage.textContent = '';
     form.reset();
     status.textContent = result.message || 'Спасибо! Заявка отправлена.';
     submit.textContent = 'Отправлено';
   } catch {
     if (requestId !== formRequestId) return;
+    startRecaptcha();
     showFormError('Ошибка связи. Попробуйте ещё раз.');
   }
 });

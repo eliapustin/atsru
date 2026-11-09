@@ -10,4 +10,10 @@ return [
     // Sender: a mailbox on the site's own domain that the hosting may send from (SPF/DKIM).
     // Never use @gmail.com or @yandex.ru here.
     'from' => 'no-reply@aviatechnosoft.ru',
+    // reCAPTCHA: заполните ВСЕ три значения для включения. Секрет не публиковать.
+    // Переменные окружения: ATS_RECAPTCHA_SITE_KEY, ATS_RECAPTCHA_SECRET_KEY,
+    // ATS_RECAPTCHA_HOSTNAMES (домены через запятую, без протокола и пути).
+    'recaptcha_site_key' => '',
+    'recaptcha_secret_key' => '',
+    'recaptcha_hostnames' => '',
 ];
