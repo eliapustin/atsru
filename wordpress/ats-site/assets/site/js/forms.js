@@ -21,6 +21,103 @@ const formFieldNames = {
   message: 'Комментарий',
 };
 
+// Turnstile включается сервером; секретный ключ не передаётся браузеру.
+const turnstileEnabled = form.dataset.turnstileEnabled === '1';
+let turnstileLoader;
+let turnstileWidget = null;
+let turnstileGeneration = 0;
+let turnstileToken = '';
+let turnstileBox;
+let turnstileMessage;
+
+function loadTurnstile() {
+  if (window.turnstile) return Promise.resolve(window.turnstile);
+  if (turnstileLoader) return turnstileLoader;
+  turnstileLoader = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    const fail = () => {
+      clearTimeout(timer);
+      script.remove();
+      turnstileLoader = null;
+      reject(new Error('Turnstile unavailable'));
+    };
+    const timer = setTimeout(fail, 15000);
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    script.async = true;
+    script.onerror = fail;
+    script.onload = () => {
+      clearTimeout(timer);
+      if (window.turnstile) resolve(window.turnstile);
+      else fail();
+    };
+    document.head.append(script);
+  });
+  return turnstileLoader;
+}
+
+function stopTurnstile() {
+  turnstileGeneration += 1;
+  turnstileToken = '';
+  if (turnstileWidget !== null && window.turnstile) {
+    window.turnstile.remove(turnstileWidget);
+    turnstileWidget = null;
+  }
+}
+
+async function startTurnstile() {
+  if (!turnstileEnabled) return;
+  stopTurnstile();
+  const generation = turnstileGeneration;
+  if (!turnstileBox) {
+    const section = document.createElement('div');
+    turnstileBox = document.createElement('div');
+    turnstileMessage = document.createElement('p');
+    turnstileMessage.setAttribute('role', 'status');
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.className = 'text-button';
+    retry.textContent = 'Повторить проверку';
+    retry.addEventListener('click', () => {
+      if (!form.querySelector('.submit-btn').disabled) startTurnstile();
+    });
+    section.append(turnstileBox, turnstileMessage, retry);
+    form.querySelector('.submit-btn').before(section);
+  }
+  turnstileMessage.textContent = 'Проверяем защиту от ботов…';
+  const message = (text) => {
+    if (generation !== turnstileGeneration) return;
+    turnstileToken = '';
+    turnstileMessage.textContent = text;
+  };
+  try {
+    if (!form.dataset.turnstileSiteKey) throw new Error('Missing site key');
+    const api = await loadTurnstile();
+    if (generation !== turnstileGeneration || backdrop.hidden) return;
+    turnstileWidget = api.render(turnstileBox, {
+      sitekey: form.dataset.turnstileSiteKey,
+      action: 'lead',
+      language: 'ru',
+      size: 'compact',
+      'response-field': false,
+      callback: (token) => {
+        if (generation !== turnstileGeneration) return;
+        turnstileToken = token;
+        turnstileMessage.textContent = 'Проверка пройдена.';
+      },
+      'expired-callback': () => message('Срок проверки истёк. Повторите проверку.'),
+      'timeout-callback': () => message('Время проверки истекло. Повторите проверку.'),
+      'error-callback': () => {
+        message('Не удалось выполнить проверку. Проверьте соединение и повторите её.');
+        return true;
+      },
+      'unsupported-callback': () =>
+        message('Браузер не поддерживает проверку. Используйте другой браузер.'),
+    });
+  } catch {
+    message('Проверка защиты недоступна. Попробуйте повторить её позже.');
+  }
+}
+
 function clearFormErrors() {
   form.querySelectorAll('.form-field-invalid').forEach((field) => {
     field.classList.remove('form-field-invalid');
@@ -47,7 +144,9 @@ function showFormError(message, fieldName, retry = true) {
 function openForm(el) {
   formRequestId += 1;
   const type = el.dataset.form;
-  const product = products.find((p) => location.pathname.replace(/\/$/, '').endsWith('/product/' + p.id));
+  const product = products.find((p) =>
+    location.pathname.replace(/\/$/, '').endsWith('/product/' + p.id),
+  );
   formContext = {
     type,
     cta: el.dataset.cta || el.textContent.trim(),
@@ -122,8 +221,10 @@ function openForm(el) {
   submit.disabled = false;
   submit.textContent = 'Отправить заявку';
   form.querySelector('input[name=name]').focus();
+  startTurnstile();
 }
 function closeForm() {
+  stopTurnstile();
   backdrop.hidden = true;
   document.body.classList.remove('modal-open');
 }
@@ -139,20 +240,24 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && !backdrop.hidden) closeForm();
 });
 
-form.addEventListener('invalid', (e) => {
-  const field = e.target;
-  if (!(field instanceof HTMLElement)) return;
-  field.classList.add('form-field-invalid');
-  field.setAttribute('aria-invalid', 'true');
-  const status = document.querySelector('#form-status');
-  if (status.hidden) {
-    const label = formFieldNames[field.getAttribute('name')] || 'в форме';
-    const message = field.validity?.valueMissing
-      ? `Заполните поле «${label}».`
-      : `Проверьте значение поля «${label}».`;
-    showFormError(message, field.getAttribute('name'), false);
-  }
-}, true);
+form.addEventListener(
+  'invalid',
+  (e) => {
+    const field = e.target;
+    if (!(field instanceof HTMLElement)) return;
+    field.classList.add('form-field-invalid');
+    field.setAttribute('aria-invalid', 'true');
+    const status = document.querySelector('#form-status');
+    if (status.hidden) {
+      const label = formFieldNames[field.getAttribute('name')] || 'в форме';
+      const message = field.validity?.valueMissing
+        ? `Заполните поле «${label}».`
+        : `Проверьте значение поля «${label}».`;
+      showFormError(message, field.getAttribute('name'), false);
+    }
+  },
+  true,
+);
 
 function clearEditedField(e) {
   const field = e.target;
@@ -173,7 +278,12 @@ form.addEventListener('submit', async (e) => {
   e.preventDefault();
   if (!form.reportValidity()) return;
   clearFormErrors();
+  if (turnstileEnabled && !turnstileToken) {
+    showFormError('Дождитесь проверки защиты или нажмите «Повторить проверку».');
+    return;
+  }
   const data = new FormData(form);
+  if (turnstileEnabled) data.set('cf-turnstile-response', turnstileToken);
   data.set('type', formContext.type);
   data.set('cta', formContext.cta);
   data.set('page', location.href);
@@ -196,14 +306,18 @@ form.addEventListener('submit', async (e) => {
     const result = await response.json().catch(() => ({}));
     if (requestId !== formRequestId) return;
     if (!response.ok) {
+      startTurnstile();
       showFormError(result.message || 'Не удалось отправить заявку.', result.field);
       return;
     }
+    stopTurnstile();
+    if (turnstileMessage) turnstileMessage.textContent = '';
     form.reset();
     status.textContent = result.message || 'Спасибо! Заявка отправлена.';
     submit.textContent = 'Отправлено';
   } catch {
     if (requestId !== formRequestId) return;
+    startTurnstile();
     showFormError('Ошибка связи. Попробуйте ещё раз.');
   }
 });

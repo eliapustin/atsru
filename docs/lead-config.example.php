@@ -10,4 +10,10 @@ return [
     // Sender: a mailbox on the site's own domain that the hosting may send from (SPF/DKIM).
     // Never use @gmail.com or @yandex.ru here.
     'from' => 'no-reply@aviatechnosoft.ru',
+    // Turnstile: заполните ВСЕ три значения для включения. Секрет не публиковать.
+    // Переменные окружения: ATS_TURNSTILE_SITE_KEY, ATS_TURNSTILE_SECRET_KEY,
+    // ATS_TURNSTILE_HOSTNAMES (домены через запятую, без протокола и пути).
+    'turnstile_site_key' => '',
+    'turnstile_secret_key' => '',
+    'turnstile_hostnames' => '',
 ];
