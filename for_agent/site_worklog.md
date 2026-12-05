@@ -99,3 +99,4 @@
 Попутно подключено фото лабораторного стенда assets/img/lab-stend.jpg (image в data.js, обе копии) — сами JPG-файлы добавляет владелец. Пересобраны content-фрагменты (form-modal, front, product-lab); проверены диффы и сборка 14 фрагментов. prettier --check помечает и старые файлы — массовое переформатирование не делалось.
 
 Инцидент: git stash/checkout во время проверки prettier стёр правки; всё восстановлено из stash-коммита f791da9, правки владельца в data.js сохранены. Коммит 9e4a720.
+Копия lab-stend.jpg добавлена в wordpress/ats-site/assets/site/img, архив ats-site-theme.zip пересобран (64,1 МБ; в архиве проверены картинка, форма с Email/Телефоном, .form-recaptcha и новый lead.php). Коммит 99bf11f. Для публикации достаточно загрузить архив на хостинг (см. docs/wordpress-full-site.md).
