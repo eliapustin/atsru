@@ -21,7 +21,8 @@ function field(string $name, int $maxBytes): string
 {
     $labels = [
         'name' => 'имя',
-        'contact' => 'контакт',
+        'contact' => 'email',
+        'phone' => 'телефон',
         'company' => 'организация',
         'region' => 'регион',
         'institution' => 'тип учреждения',
@@ -85,6 +86,7 @@ $data = [
     'product' => field('product', 200),
     'name' => field('name', 200),
     'contact' => field('contact', 320),
+    'phone' => field('phone', 60),
     'company' => field('company', 300),
     'region' => field('region', 200),
     'institution' => field('institution', 300),
@@ -100,7 +102,13 @@ if ($data['name'] === '') {
     reply(422, 'Укажите имя.', 'name');
 }
 if ($data['contact'] === '') {
-    reply(422, 'Укажите телефон или email.', 'contact');
+    reply(422, 'Укажите email.', 'contact');
+}
+if (filter_var($data['contact'], FILTER_VALIDATE_EMAIL) === false) {
+    reply(422, 'Укажите корректный email.', 'contact');
+}
+if ($data['phone'] !== '' && !preg_match('/^[0-9()+\-\s]{5,20}$/', $data['phone'])) {
+    reply(422, 'Проверьте телефон: допускаются цифры, скобки, «+», дефисы и пробелы.', 'phone');
 }
 if ($data['company'] === '') {
     reply(422, 'Укажите организацию.', 'company');
@@ -116,9 +124,6 @@ if ($type === 'f3' && !in_array($data['demo'], ['Онлайн', 'Очно', 'О�
 }
 if ($type === 'f4' && $data['document'] === '') {
     reply(422, 'Укажите запрашиваемый документ.', 'document');
-}
-if ($type === 'f4' && filter_var($data['contact'], FILTER_VALIDATE_EMAIL) === false) {
-    reply(422, 'Укажите корректный email.', 'contact');
 }
 if (!in_array($data['pricing'], ['', '1', 'on'], true)) {
     reply(422, 'Проверьте поле «КП для обоснования цены».', 'pricing');
@@ -176,7 +181,8 @@ $canReply = filter_var($data['contact'], FILTER_VALIDATE_EMAIL) !== false;
 $blocks = [
     'КЛИЕНТ' => [
         'Имя' => 'name',
-        'Контакт' => 'contact',
+        'Email' => 'contact',
+        'Телефон' => 'phone',
         'Организация' => 'company',
         'Регион' => 'region',
     ],

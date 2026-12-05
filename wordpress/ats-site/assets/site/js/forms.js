@@ -8,7 +8,8 @@ let formContext = {};
 let formRequestId = 0;
 const formFieldNames = {
   name: 'Имя',
-  contact: 'Телефон или email',
+  contact: 'Email',
+  phone: 'Телефон',
   company: 'Организация',
   region: 'Регион',
   institution: 'Тип учреждения',
@@ -73,6 +74,7 @@ async function startRecaptcha() {
   const generation = recaptchaGeneration;
   if (!recaptchaBox) {
     const section = document.createElement('div');
+    section.className = 'form-recaptcha';
     recaptchaBox = document.createElement('div');
     recaptchaMessage = document.createElement('p');
     recaptchaMessage.setAttribute('role', 'status');
@@ -204,10 +206,6 @@ function openForm(el) {
                   >КП нужно для обоснования цены контракта</span
                 ></label
               >`;
-  const contact = form.querySelector('input[name=contact]');
-  contact.type = type === 'f4' ? 'email' : 'text';
-  document.querySelector('#contact-label').firstChild.textContent =
-    type === 'f4' ? 'Email ' : 'Телефон или email ';
   backdrop.hidden = false;
   document.body.classList.add('modal-open');
   const status = document.querySelector('#form-status');

@@ -1386,6 +1386,12 @@ p {
 }
 
 /* Формы */
+.form-recaptcha {
+  margin-top: 20px;
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
 .form-honeypot {
   position: absolute;
   left: -10000px;
