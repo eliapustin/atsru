@@ -66,6 +66,29 @@ if (field('website', 200) !== '') {
     reply(200, 'Спасибо! Заявка отправлена.');
 }
 
+// Signed Time-to-Submit token: the footer stamps ts and HMAC-signs it with the host.
+// Fresh signed tokens pass; stale, premature, unsigned or foreign tokens fail silently.
+require_once __DIR__ . '/recaptcha.php';
+$privateConfig = ats_lead_config();
+$timingSecret = trim((string) (getenv('ATS_LEAD_TIMING_SECRET') ?: ($privateConfig['lead_timing_secret'] ?? '')));
+if ($timingSecret === '') {
+    error_log('ATS lead timing secret is not configured.');
+    reply(503, 'Отправка временно недоступна. Попробуйте позже.');
+}
+$tokenTime = $_POST['ts'] ?? '';
+$tokenSignature = $_POST['sig'] ?? '';
+if (!is_string($tokenTime) || !is_string($tokenSignature) || !ctype_digit($tokenTime)) {
+    reply(200, 'Спасибо! Заявка отправлена.');
+}
+$expectedSignature = hash_hmac('sha256', $tokenTime . '|' . $host, $timingSecret);
+if (!hash_equals($expectedSignature, $tokenSignature)) {
+    reply(200, 'Спасибо! Заявка отправлена.');
+}
+$tokenAge = time() - (int) $tokenTime;
+if ($tokenAge < 3 || $tokenAge > 86400) {
+    reply(200, 'Спасибо! Заявка отправлена.');
+}
+
 $types = [
     'f1' => ['label' => 'Получить КП'],
     'f2' => ['label' => 'Рассчитать класс'],
@@ -158,8 +181,6 @@ fflush($handle);
 flock($handle, LOCK_UN);
 fclose($handle);
 
-require_once __DIR__ . '/recaptcha.php';
-$privateConfig = ats_lead_config();
 $recaptchaStatus = ats_recaptcha_verify(ats_recaptcha_config($privateConfig), $_POST['g-recaptcha-response'] ?? null);
 if ($recaptchaStatus !== 200) {
     reply($recaptchaStatus, $recaptchaStatus === 503

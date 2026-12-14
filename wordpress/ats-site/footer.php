@@ -27,7 +27,19 @@
 <?php
 $modal = file_get_contents(get_template_directory() . '/content/form-modal.html');
 require_once get_template_directory() . '/api/recaptcha.php';
-$recaptcha = ats_recaptcha_config(ats_lead_config());
+$privateConfig = ats_lead_config();
+$recaptcha = ats_recaptcha_config($privateConfig);
+
+// Signed Time-to-Submit token for the lead form: see api/lead.php.
+$timingSecret = trim((string) (getenv('ATS_LEAD_TIMING_SECRET') ?: ($privateConfig['lead_timing_secret'] ?? '')));
+$tokenHost = strtolower(explode(':', $_SERVER['HTTP_HOST'] ?? '')[0]);
+$tokenTime = (string) time();
+$tokenSignature = hash_hmac('sha256', $tokenTime . '|' . $tokenHost, $timingSecret);
+$timingFields = $timingSecret === '' ? '' : '<input type="hidden" name="ts" value="' . esc_attr($tokenTime) . '"><input type="hidden" name="sig" value="' . esc_attr($tokenSignature) . '">';
+
+if ($modal !== false && $timingFields !== '') {
+    $modal = str_replace('<form id="lead-form" action="api/lead.php" method="post">', '<form id="lead-form" action="api/lead.php" method="post">' . $timingFields, $modal);
+}
 if ($modal !== false) {
     echo str_replace(
         array('action="api/lead.php"', '{{ATS_HOME}}', 'id="lead-form"'),
