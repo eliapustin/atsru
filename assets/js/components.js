@@ -7,14 +7,16 @@ const link = (label, path, cls = 'btn-outline') =>
 const visual = (p) =>
   /* HTML */ `<span class="placeholder-icon" aria-hidden="true" ${p.image ? 'hidden' : ''}
       >${p.icon}</span
-    >${p.image
-      ? /* HTML */ `<img
-          src="${p.image}"
-          alt="${p.name}"
-          loading="lazy"
-          onerror="this.style.display='none'; this.previousElementSibling.hidden=false"
-        />`
-      : ''}`;
+    >${
+      p.image
+        ? /* HTML */ `<img
+            src="${p.image}"
+            alt="${p.name}"
+            loading="lazy"
+            onerror="this.style.display='none'; this.previousElementSibling.hidden=false"
+          />`
+        : ''
+    }`;
 function productCard(p, i) {
   return /* HTML */ `<article class="product-card ${p.id === 'classroom' ? 'featured' : ''}">
     <a class="product-visual" href="#/product/${p.id}" aria-label="Подробнее: ${p.name}"
@@ -53,29 +55,31 @@ function productDetailsSection(product) {
           ${details.points.map((point) => /* HTML */ `<li>${point}</li>`).join('')}
         </ul>
       </div>
-      ${details.video
-        ? /* HTML */ `<figure class="demo-video">
-            <video
-              controls
-              preload="none"
-              playsinline
-              poster="assets/img/trainer-poster.jpg"
-              aria-label="Демонстрация учебного тренажёра"
-            >
-              <source src="assets/video/trainer.mp4" type="video/mp4" />
-              Ваш браузер не поддерживает видео.
-              <a href="assets/video/trainer.mp4">Скачать демонстрацию</a>
-            </video>
-            <figcaption>Демонстрация тренажёра из материалов компании.</figcaption>
-          </figure>`
-        : /* HTML */ `<div class="info-panel">
-            <h3>Подготовка к занятиям</h3>
-            <p>
-              Обсудите с нами состав оборудования, учебные задачи и условия помещения — подберём
-              решение для вашей программы.
-            </p>
-            ${btn('Обсудить применение', 'f1')}
-          </div>`}
+      ${
+        details.video
+          ? /* HTML */ `<figure class="demo-video">
+              <video
+                controls
+                preload="none"
+                playsinline
+                poster="assets/img/trainer-poster.jpg"
+                aria-label="Демонстрация учебного тренажёра"
+              >
+                <source src="assets/video/trainer.mp4" type="video/mp4" />
+                Ваш браузер не поддерживает видео.
+                <a href="assets/video/trainer.mp4">Скачать демонстрацию</a>
+              </video>
+              <figcaption>Демонстрация тренажёра из материалов компании.</figcaption>
+            </figure>`
+          : /* HTML */ `<div class="info-panel">
+              <h3>Подготовка к занятиям</h3>
+              <p>
+                Обсудите с нами состав оборудования, учебные задачи и условия помещения — подберём
+                решение для вашей программы.
+              </p>
+              ${btn('Обсудить применение', 'f1')}
+            </div>`
+      }
     </div>
   </section>`;
 }
@@ -120,11 +124,13 @@ function softwareSection(product) {
           <span>01</span>
           <h3>Установка</h3>
           <p>${info.install}</p>
-          ${info.downloads.length
-            ? /* HTML */ `<ul class="check-list">
-                ${info.downloads.map(item).join('')}
-              </ul>`
-            : btn('Запросить дистрибутив', 'f4', 'btn-outline')}
+          ${
+            info.downloads.length
+              ? /* HTML */ `<ul class="check-list">
+                  ${info.downloads.map(item).join('')}
+                </ul>`
+              : btn('Запросить дистрибутив', 'f4', 'btn-outline')
+          }
         </div>
         <div class="mini-card">
           <span>02</span>
@@ -136,7 +142,8 @@ function softwareSection(product) {
         </div>
         <div class="mini-card">
           <span>03</span>
-          <h3>Условия приобретения</h3>
+          <h3>Лицензия и условия приобретения</h3>
+          ${info.license ? /* HTML */ `<p>${info.license}</p>` : ''}
           <p>${info.pricing}</p>
           ${btn(product.action, product.form)}
         </div>
