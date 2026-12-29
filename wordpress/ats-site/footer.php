@@ -23,7 +23,7 @@
     <a href="mailto:aviatechnosoft@yandex.ru">aviatechnosoft@yandex.ru</a>
     <button class="text-button" type="button" data-form="f1" data-cta="Получить консультацию">Обсудить проект</button>
   </div>
-      <div class="container footer-bottom"><span>© <?php echo esc_html(wp_date('Y')); ?> ООО «АвиаТехноСофт»</span><span class="footer-links"><a href="<?php echo esc_url(home_url('/privacy-policy/')); ?>">Политика обработки персональных данных</a> <a href="<?php echo esc_url(home_url('/personal-data-consent/')); ?>">Согласие на обработку персональных данных</a></span></div></footer>
+      <div class="container footer-bottom"><span>© <?php echo esc_html(wp_date('Y')); ?> ООО «АвиаТехноСофт»</span><span><a href="<?php echo esc_url(home_url('/privacy-policy/')); ?>">Политика обработки персональных данных</a> · <a href="<?php echo esc_url(home_url('/personal-data-consent/')); ?>">Согласие на обработку персональных данных</a></span></div></footer>
 <?php
 $modal = file_get_contents(get_template_directory() . '/content/form-modal.html');
 require_once get_template_directory() . '/api/recaptcha.php';

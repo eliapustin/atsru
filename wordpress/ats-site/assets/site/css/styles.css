@@ -510,6 +510,21 @@ p {
   position: relative;
   padding: 0 12px 15px;
 }
+.step-dot {
+  width: 61px;
+  height: 61px;
+  border: 1px solid #5482a2;
+  background: var(--navy2);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 19px;
+  color: #8bd7ff;
+  margin-bottom: 25px;
+}
+.step:nth-child(even) .step-dot {
+  background: #164066;
+}
 .step b {
   font-size: 14px;
   display: block;
@@ -820,14 +835,8 @@ p {
   padding-top: 20px;
   display: flex;
   justify-content: space-between;
-  gap: 20px;
   font-size: 10px;
   color: #7895ab;
-}
-.footer-links {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 8px 18px;
 }
 /* Формы заявок */
 .modal-backdrop {
@@ -1148,6 +1157,11 @@ p {
   .steps {
     grid-template-columns: repeat(2, 1fr);
   }
+  .step-dot {
+    width: 48px;
+    height: 48px;
+    margin-bottom: 16px;
+  }
   .step {
     padding: 0 4px;
   }
@@ -1174,11 +1188,6 @@ p {
   .footer-bottom span {
     display: block;
     margin: 6px 0;
-  }
-  .footer-links {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
   }
   .form-grid {
     grid-template-columns: 1fr;
