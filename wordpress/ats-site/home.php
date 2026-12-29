@@ -2,7 +2,6 @@
 <section class="inner-hero">
   <div class="container">
     <div class="breadcrumbs"><a href="<?php echo esc_url(home_url('/')); ?>">Главная</a> / Новости</div>
-    <div class="eyebrow">ЖИЗНЬ КОМПАНИИ</div>
     <h1>Новости</h1>
     <p class="lead">События, разработки и материалы компании «АвиаТехноСофт».</p>
   </div>

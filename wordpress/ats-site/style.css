@@ -1,7 +1,7 @@
 /*
 Theme Name: АвиаТехноСофт — Весь сайт
 Description: Полный сайт с новостями на WordPress.
-Version: 2.2.0
+Version: 2.4.0
 Requires at least: 6.0
 Requires PHP: 8.0
 Text Domain: ats-site
@@ -39,8 +39,13 @@ Text Domain: ats-site
 
 .ats-news-card time,
 .ats-news-article time {
+  display: block;
   color: var(--muted);
   font-size: 13px;
+}
+
+.ats-news-article time {
+  margin-top: 16px;
 }
 
 .ats-news-card h2 {
@@ -129,8 +134,8 @@ Text Domain: ats-site
 
 .ats-news-content blockquote {
   margin-left: 0;
-  padding-left: 22px;
-  border-left: 3px solid var(--blue);
+  color: var(--muted);
+  font-style: italic;
 }
 
 @media (max-width: 900px) {

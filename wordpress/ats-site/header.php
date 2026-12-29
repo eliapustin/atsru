@@ -9,7 +9,6 @@
 <?php wp_body_open(); ?>
 <a class="skip-link" href="#main">Перейти к содержимому</a>
 <div class="topline"><div class="container topline-inner">
-  <span>Разработка и производство решений для образования</span>
   <a href="mailto:aviatechnosoft@yandex.ru">aviatechnosoft@yandex.ru</a>
 </div></div>
 <header class="site-header"><div class="container header-inner">

@@ -8,7 +8,6 @@
           <a href="<?php echo esc_url(home_url('/news/')); ?>">Новости</a> /
           <?php echo esc_html(get_the_title()); ?>
         </div>
-        <div class="eyebrow">НОВОСТИ КОМПАНИИ</div>
         <h1><?php echo esc_html(get_the_title()); ?></h1>
         <time datetime="<?php echo esc_attr(get_the_date('c')); ?>"><?php echo esc_html(get_the_date()); ?></time>
       </div>

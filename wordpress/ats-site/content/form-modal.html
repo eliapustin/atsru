@@ -1,7 +1,6 @@
 <div class="modal-backdrop" id="form-modal" hidden>
       <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
         <button class="modal-close" aria-label="Закрыть форму">×</button>
-        <div class="eyebrow">СВЯЗАТЬСЯ С НАМИ</div>
         <h2 id="modal-title">Получить КП</h2>
         <p id="modal-intro">Расскажите о задаче — подготовим предложение.</p>
         <form id="lead-form" action="api/lead.php" method="post">
@@ -38,9 +37,12 @@
               name="message"
               rows="3"
               placeholder="Расскажите о задаче"
-            ></textarea></label
-          ><div class="form-honeypot" aria-hidden="true"><label>Сайт<input name="website" tabindex="-1" autocomplete="off" /></label></div
-          ><button class="btn btn-primary submit-btn" type="submit">Отправить заявку</button>
+            ></textarea>
+          </label>
+          <div class="form-honeypot" aria-hidden="true">
+            <label>Сайт<input name="website" tabindex="-1" autocomplete="off" /></label>
+          </div>
+          <button class="btn btn-primary submit-btn" type="submit">Отправить заявку</button>
           <label class="consent"
             ><input type="checkbox" name="consent" value="1" required /><span
               >Я даю ООО «АвиаТехноСофт» своё
@@ -54,9 +56,6 @@
             ></label
           >
           <p id="form-status" class="form-status" role="status" aria-live="polite" hidden></p>
-          <p class="form-note">
-            После отправки заявки мы свяжемся с вами по указанному контакту.
-          </p>
         </form>
       </div>
     </div>

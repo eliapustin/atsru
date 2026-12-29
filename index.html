@@ -21,7 +21,6 @@
     <a class="skip-link" href="#main">Перейти к содержимому</a>
     <div class="topline">
       <div class="container topline-inner">
-        <span>Разработка и производство решений для образования</span>
         <a href="mailto:aviatechnosoft@yandex.ru">aviatechnosoft@yandex.ru</a>
       </div>
     </div>
@@ -46,8 +45,8 @@
             <div class="mega-menu" id="products-menu"></div>
           </div>
           <a href="#/education">Для образования</a>
-          <a href="#/documents">Документы</a><a href="http://astru-news.local/">Новости</a><a href="#/about">О компании</a
-          ><a href="#/contacts">Контакты</a>
+          <a href="#/documents">Документы</a><a href="http://astru-news.local/">Новости</a
+          ><a href="#/about">О компании</a><a href="#/contacts">Контакты</a>
         </nav>
         <button class="btn btn-primary header-cta" data-form="f1" data-cta="Получить КП">
           Получить КП
@@ -82,8 +81,8 @@
         </div>
         <div>
           <b>Информация</b><a href="#/education">Для образования</a
-          ><a href="#/documents">Документы</a
-          ><a href="http://astru-news.local/">Новости</a><a href="#/about">О компании</a><a href="#/contacts">Контакты</a>
+          ><a href="#/documents">Документы</a><a href="http://astru-news.local/">Новости</a
+          ><a href="#/about">О компании</a><a href="#/contacts">Контакты</a>
         </div>
         <div>
           <b>Связаться</b><a href="tel:+79874997497">+7 (987) 499-74-97</a
@@ -95,8 +94,8 @@
       </div>
       <div class="container footer-bottom">
         <span>© 2026 ООО «АвиаТехноСофт»</span
-        ><span
-          ><a href="#/privacy-policy">Политика обработки персональных данных</a> ·
+        ><span class="footer-links"
+          ><a href="#/privacy-policy">Политика обработки персональных данных</a>
           <a href="#/personal-data-consent">Согласие на обработку персональных данных</a></span
         >
       </div>
@@ -104,7 +103,6 @@
     <div class="modal-backdrop" id="form-modal" hidden>
       <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
         <button class="modal-close" aria-label="Закрыть форму">×</button>
-        <div class="eyebrow">СВЯЗАТЬСЯ С НАМИ</div>
         <h2 id="modal-title">Получить КП</h2>
         <p id="modal-intro">Расскажите о задаче — подготовим предложение.</p>
         <form id="lead-form" action="api/lead.php" method="post">
@@ -141,9 +139,12 @@
               name="message"
               rows="3"
               placeholder="Расскажите о задаче"
-            ></textarea></label
-          ><div class="form-honeypot" aria-hidden="true"><label>Сайт<input name="website" tabindex="-1" autocomplete="off" /></label></div
-          ><button class="btn btn-primary submit-btn" type="submit">Отправить заявку</button>
+            ></textarea>
+          </label>
+          <div class="form-honeypot" aria-hidden="true">
+            <label>Сайт<input name="website" tabindex="-1" autocomplete="off" /></label>
+          </div>
+          <button class="btn btn-primary submit-btn" type="submit">Отправить заявку</button>
           <label class="consent"
             ><input type="checkbox" name="consent" value="1" required /><span
               >Я даю ООО «АвиаТехноСофт» своё
@@ -157,9 +158,6 @@
             ></label
           >
           <p id="form-status" class="form-status" role="status" aria-live="polite" hidden></p>
-          <p class="form-note">
-            После отправки заявки мы свяжемся с вами по указанному контакту.
-          </p>
         </form>
       </div>
     </div>
