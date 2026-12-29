@@ -143,8 +143,9 @@ const productDetails = {
 // документация, сведения о безвозмездной лицензии и условия приобретения.
 // Формулировки, требования и порядок установки — по документам 2.5, 2.7 и 2.9
 // комплекта «В режиме разработки» (версия ПО 1.0.0). Дистрибутивы и документы
-// публикуются в медиабиблиотеке WordPress: помеченные TODO(upload) адреса —
-// заглушки, их заменяют фактическими ссылками после загрузки файлов.
+// публикуются на хостинге в папке /files/ в корне сайта (в LocalWP — те же
+// файлы в app/public/files/); ссылки корне-относительные и работают в обоих
+// окружениях. Файлы загружает владелец, имена DOCX — латиницей.
 const softwareInfo = {
   simulator: {
     purpose:
@@ -171,33 +172,31 @@ const softwareInfo = {
     ],
     install:
       'Для Windows — установщик Install_ATSSimulatorV1.0.0.exe: запустите его и следуйте мастеру установки (язык, лицензионное соглашение, папка, установка). Для Astra Linux 1.8 — пакет Install_ATSSimulatorV1.0.0_amd64.deb: установите его менеджером пакетов, потребуется пароль администратора. Пошаговая инструкция — в документе «Инструкция по установке» ниже.',
-    // TODO(upload): дистрибутивы версии 1.0.0; адреса-заглушки заменить на
-    // фактические URL файлов после загрузки их в медиабиблиотеку WordPress.
+    // Папка /files/ в корне сайта; на LocalWP — те же файлы в app/public/files/.
     downloads: [
       {
         label: 'Windows — Install_ATSSimulatorV1.0.0.exe',
-        href: 'https://aviatechnosoft.ru/wp-content/uploads/Install_ATSSimulatorV1.0.0.exe',
+        href: '/files/Install_ATSSimulatorV1.0.0.exe',
       },
       {
         label: 'Astra Linux — Install_ATSSimulatorV1.0.0_amd64.deb',
-        href: 'https://aviatechnosoft.ru/wp-content/uploads/Install_ATSSimulatorV1.0.0_amd64.deb',
+        href: '/files/Install_ATSSimulatorV1.0.0_amd64.deb',
       },
     ],
-    // TODO(upload): документы публикуются в медиабиблиотеке WordPress; адреса —
-    // заглушки. «Описание процессов жизненного цикла» публикуется позже,
-    // поэтому остаётся без ссылки (пункт выводится текстом с кнопкой запроса).
+    // Имена DOCX латиницей и совпадают с файлами в /files/; «Описание процессов
+    // жизненного цикла» публикуется позже, поэтому остаётся без ссылки (текст с кнопкой).
     docs: [
       {
         title: 'Инструкция по установке (DOCX)',
-        href: 'https://aviatechnosoft.ru/wp-content/uploads/2.5_Инструкция по установке ПО.docx',
+        href: '/files/ats-simulator-install-guide.docx',
       },
       {
         title: 'Руководство пользователя (DOCX)',
-        href: 'https://aviatechnosoft.ru/wp-content/uploads/2.9_Руководство по эксплуатации для эксперта (со скриншотами).docx',
+        href: '/files/ats-simulator-user-guide.docx',
       },
       {
         title: 'Описание функциональных характеристик (DOCX)',
-        href: 'https://aviatechnosoft.ru/wp-content/uploads/2.7_Описание функциональных характеристик ПО.docx',
+        href: '/files/ats-simulator-functional-description.docx',
       },
       { title: 'Описание процессов жизненного цикла', href: '' },
     ],
