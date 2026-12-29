@@ -122,7 +122,7 @@ function softwareSection(product) {
       <div class="mini-grid">
         <div class="mini-card">
           <span>01</span>
-          <h3>Установка</h3>
+          <h3>Скачать ПО</h3>
           <p>${info.install}</p>
           ${
             info.downloads.length
